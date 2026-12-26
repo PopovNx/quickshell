@@ -183,8 +183,8 @@ void IccScreencopyContext::ext_image_copy_capture_frame_v1_ready() {
 void IccScreencopyContext::ext_image_copy_capture_frame_v1_failed(uint32_t reason) {
 	switch (static_cast<IccCaptureFrame::failure_reason>(reason)) {
 	case IccCaptureFrame::failure_reason_buffer_constraints:
-		qFatal(logIcc) << "Got a buffer_constraints failure, however the buffer matches the last sent "
-		                  "size. There is a bug in quickshell or your compositor.";
+		qCWarning(logIcc) << "Ending recording due to changed buffer constraints for" << this;
+		emit this->stopped();
 		break;
 	case IccCaptureFrame::failure_reason_stopped:
 		// Handled in the ExtCaptureSession handler.
