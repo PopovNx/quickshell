@@ -58,6 +58,8 @@ public:
 	void remove() override;
 	void setProjection(WindowsetProjection* projection) override;
 
+	[[nodiscard]] ::ext_workspace_handle_v1* implHandle() const { return this->impl->object(); }
+
 	[[nodiscard]] WindowsetManager* manager() {
 		return static_cast<WindowsetManager*>(this->parent()); // NOLINT
 	}

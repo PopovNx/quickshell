@@ -8,8 +8,10 @@
 #include <qscreen.h>
 #include <qtmetamacros.h>
 #include <qwayland-ext-image-copy-capture-v1.h>
+#include <qwayland-hyprland-workspace-image-capture-source-v1.h>
 #include <qwaylandclientextension.h>
 #include <sys/types.h>
+#include <wayland-ext-image-capture-source-v1-client-protocol.h>
 #include <wayland-ext-image-copy-capture-v1-client-protocol.h>
 #include <wayland-util.h>
 
@@ -227,6 +229,25 @@ ScreencopyContext* IccOutputSourceManager::captureOutput(QScreen* screen, bool p
 	    this->create_source(waylandScreen->output()),
 	    paintCursors
 	);
+}
+
+IccWorkspaceSourceManager::IccWorkspaceSourceManager(): QWaylandClientExtensionTemplate(1) {
+	this->initialize();
+}
+
+IccWorkspaceSourceManager* IccWorkspaceSourceManager::instance() {
+	static auto* instance = new IccWorkspaceSourceManager();
+	return instance;
+}
+
+ScreencopyContext* IccWorkspaceSourceManager::captureWorkspace(
+    ::ext_workspace_handle_v1* workspace,
+    bool paintCursors
+) {
+	auto* source = this->create_source(workspace, capture_mode_windows_only);
+	auto* context = IccManager::instance()->createSession(source, paintCursors);
+	ext_image_capture_source_v1_destroy(source);
+	return context;
 }
 
 } // namespace qs::wayland::screencopy::icc

@@ -9,6 +9,7 @@
 #endif
 
 #if SCREENCOPY_ICC
+#include "../windowmanager/windowset.hpp"
 #include "image_copy_capture/image_copy_capture.hpp"
 #endif
 
@@ -39,6 +40,13 @@ ScreencopyContext* ScreencopyManager::createContext(QObject* object, bool paintC
 			if (manager->isActive()) {
 				return manager->captureOutput(screen->screen, paintCursors);
 			}
+		}
+#endif
+#if SCREENCOPY_ICC
+	} else if (auto* windowset = dynamic_cast<wm::wayland::WlWindowset*>(object)) {
+		auto* manager = icc::IccWorkspaceSourceManager::instance();
+		if (manager->isActive() && icc::IccManager::instance()->isActive()) {
+			return manager->captureWorkspace(windowset->implHandle(), paintCursors);
 		}
 #endif
 #if SCREENCOPY_HYPRLAND_TOPLEVEL

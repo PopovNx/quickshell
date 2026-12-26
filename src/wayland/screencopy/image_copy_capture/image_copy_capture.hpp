@@ -3,6 +3,7 @@
 #include <qscreen.h>
 #include <qwayland-ext-image-capture-source-v1.h>
 #include <qwayland-ext-image-copy-capture-v1.h>
+#include <qwayland-hyprland-workspace-image-capture-source-v1.h>
 #include <qwaylandclientextension.h>
 
 #include "../manager.hpp"
@@ -31,6 +32,18 @@ public:
 
 private:
 	explicit IccOutputSourceManager();
+};
+
+class IccWorkspaceSourceManager
+    : public QWaylandClientExtensionTemplate<IccWorkspaceSourceManager>
+    , public QtWayland::hyprland_workspace_image_capture_source_manager_v1 {
+public:
+	ScreencopyContext* captureWorkspace(::ext_workspace_handle_v1* workspace, bool paintCursors);
+
+	static IccWorkspaceSourceManager* instance();
+
+private:
+	explicit IccWorkspaceSourceManager();
 };
 
 } // namespace qs::wayland::screencopy::icc
